@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Honeypot Dashboard </title>
+
+  <!-- Chart.js CDN for small chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href= "{{ url_for('static', filename='style.css') }}"/>
+</head>
+ <script src="{{ url_for('static', filename='script.js') }}"></script>
+ <script src="/static/dashboard.js"></script>
+
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <div class="logo"></div>
+        <div class="title">Web Honeypot</div>
+      </div>
+      <nav>
+        <button data-page="dashboard" class="nav-btn active">Dashboard</button>
+        <button data-page="logs" class="nav-btn">Captured Traffic</button>
+        <button data-page="reports" class="nav-btn">Reports</button>
+        <button data-page="settings" class="nav-btn">Settings</button>
+      </nav>
+
+      <div class="side-footer">
+        <button id="simulate-btn" class="accent">Start Honeypot</button>
+        <button id="seed-btn">Load Sample</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search-wrap">
+          <input id="search" placeholder="Search IP or TTL..." />
+          <button id="clear-search">✖</button>
+        </div>
+
+        <div class="status-cards">
+          <div class="card small">
+            <div class="label">Honeypot</div>
+            <div id="hp-state" class="big">Inactive</div>
+          </div>
+          <div class="card small">
+            <div class="label">Flagged</div>
+            <div id="flag-count" class="big">0</div>
+          </div>
+          <div class="card small">
+            <div class="label">Total</div>
+            <div id="total-count" class="big">0</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="logout">Logout</button>
+
+      </header>
+
+      <!-- PAGES -->
+      <section id="dashboard" class="page active-page">
+        <h2>Dashboard</h2>
+        <div class="row">
+          <div class="panel">
+            <h3>Live TTL distribution</h3>
+            <canvas id="ttlChart" height="140"></canvas>
+          </div>
+
+          <div class="panel small">
+            <h3>Live Feed</h3>
+            <ul id="feed" class="feed"></ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Recent flagged events</h3>
+          <table class="table">
+            <thead><tr><th>Time</th><th>Src IP</th><th>TTL</th><th>Reason</th></tr></thead>
+            <tbody id="recent-flags"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="logs" class="page">
+        <h2>Captured Traffic</h2>
+        <div class="panel">
+          <div class="table-controls">
+            <div>
+              <label>Filter TTL &lt; <input id="ttl-filter" type="number" min="0" max="255" placeholder="e.g., 40" /></label>
+              <button id="apply-ttl">Apply</button>
+            </div>
+            <div>
+              <button id="clear-data" class="danger">Clear Data</button>
+              <button id="export-csv">Export CSV</button>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead><tr><th>#</th><th>Timestamp</th><th>Src IP</th><th>Dst IP</th><th>TTL</th><th>Flagged</th></tr></thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="reports" class="page">
+        <h2>Reports</h2>
+        <div class="panel">
+          <p>Frontend-only report generator (CSV). Use Export in Captured Traffic or simulate data then export.</p>
+          <div class="report-preview" id="report-preview">No reports yet.</div>
+        </div>
+      </section>
+
+      <section id="settings" class="page">
+        <h2>Settings</h2>
+        <div class="panel">
+          <label>Detection TTL threshold (difference): <input id="threshold" type="number" min="1" max="255" value="10" /></label>
+          <label>Baseline window size: <input id="window" type="number" min="1" max="200" value="20" /></label>
+          <div style="margin-top:12px">
+            <button id="save-settings" class="accent">Save</button>
+            <button id="reset-settings">Reset</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- detail drawer -->
+  <aside id="detail-drawer" class="drawer hidden">
+    <button id="close-drawer" class="close">✖</button>
+    <div id="detail-content"></div>
+  </aside>
+
+  <!-- toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

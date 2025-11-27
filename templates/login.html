@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Honeypot — Admin Login</title>
+  <style>
+    /* minimal inline styling */
+    :root{--bg:#0b1220;--panel:#0f1724;--accent:#8b5cf6;--text:#e6eef8}
+    body{margin:0;height:100vh;display:grid;place-items:center;background:linear-gradient(180deg,#4e7dd4,#1e4f75);font-family:Inter,system-ui,Arial;color:var(--text)}
+    .box{width:360px;padding:22px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    h1{margin:0 0 12px 0;font-size:20px}
+    label{display:block;font-size:13px;color:#9aa4b2;margin-top:10px}
+    input[type="text"],input[type="password"]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#070708;color:var(--text);margin-top:6px}
+    .btn{width:100%;margin-top:14px;padding:10px;border-radius:8px;border:none;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    .muted{font-size:12px;color:#9aa4b2;margin-top:8px;text-align:center}
+    .error{color:#ff8b8b;margin-top:8px;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="box" role="main">
+    <h1>Admin login</h1>
+    <form id="loginForm" onsubmit="event.preventDefault(); submitLogin();">
+      <label>Username
+        <input id="username" name="username" type="text" required autofocus />
+      </label>
+      <label>Password
+        <input id="password" name="password" type="password" required />
+      </label>
+      <button class="btn" type="submit">Sign in</button>
+      <div id="msg" class="error" aria-live="polite"></div>
+    </form>
+    <p style="margin-top: 10px;">
+    Not registered? <a href="/register">Register here</a>
+</p>
+  </div>
+
+  <script>
+    async function submitLogin(){
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({username: u, password: p})
+        });
+        if (res.ok){
+          // successful -> go to main UI
+          window.location.href = '/';
+        } else if (res.status === 401){
+          const j = await res.json().catch(()=>({}));
+          msg.textContent = j.error || 'Invalid credentials';
+        } else {
+          msg.textContent = 'Server error. Try again.';
+        }
+      } catch (e){
+        msg.textContent = 'Network error';
+      }
+    }
+  </script>
+</body>
+</html>
